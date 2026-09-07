@@ -1,13 +1,13 @@
-background-opacity = 0.83
-background-blur-radius = 25
-background = #000000
+background-opacity = 0.9
+background-blur-radius = 35
+background = #000C11
 
 font-family = "PlemolJP Console NF"
 command = /opt/homebrew/bin/fish
 shell-integration = fish
 font-size = 21
 
-theme = Sonokai
+theme = "Solarized Dark - Patched"
 
 cursor-style = block
 cursor-style-blink = true

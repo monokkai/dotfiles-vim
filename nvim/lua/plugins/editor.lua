@@ -132,18 +132,16 @@ return {
 				end,
 				desc = "Lists LSP incoming calls for word under the cursor",
 			},
+			-- `sf` now lives in plugins/explorer.lua -- it opens snacks.picker's
+			-- explorer with the "telescope" preset (tree left, preview right).
+			-- The old telescope-file-browser binding is kept below as `sb` for
+			-- when the flat dropdown is preferable.
 			{
-				"sf",
+				"sb",
 				function()
-					local telescope = require("telescope")
-
-					local function telescope_buffer_dir()
-						return vim.fn.expand("%:p:h")
-					end
-
-					telescope.extensions.file_browser.file_browser({
+					require("telescope").extensions.file_browser.file_browser({
 						path = "%:p:h",
-						cwd = telescope_buffer_dir(),
+						cwd = vim.fn.expand("%:p:h"),
 						respect_gitignore = false,
 						hidden = true,
 						grouped = true,
@@ -152,7 +150,7 @@ return {
 						layout_config = { height = 40 },
 					})
 				end,
-				desc = "Open File Browser with the path of the current buffer",
+				desc = "File browser (flat dropdown, no preview)",
 			},
 		},
 		config = function(_, opts)

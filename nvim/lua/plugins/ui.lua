@@ -176,20 +176,19 @@ return {
 			local LazyVim = require("lazyvim.util")
 			local icons = LazyVim.config.icons
 
-			-- Theme ships with the colorscheme (lua/lualine/themes/), so the bar
-			-- tracks the palette instead of duplicating hexes here.
+			-- "auto" derives the bar from whatever colorscheme is loaded, so it
+			-- follows solarized-osaka without hardcoding hexes here.
 			opts.options = opts.options or {}
-			opts.options.theme = "solarized-sonokai"
+			opts.options.theme = "auto"
 			opts.options.globalstatus = true
-			-- Bubbles (lualine examples/bubbles.lua): the round caps live on the
-			-- first and last COMPONENTS, not on the global separators. The
-			-- globals stay blank -- setting arrows there too would draw a wedge
-			-- inside every section instead of one pill at each end.
-			opts.options.section_separators = { left = "", right = "" }
-			opts.options.component_separators = ""
+			-- Powerline arrows: solid  between sections, thin  between the
+			-- components inside a section. Both are global here -- unlike the
+			-- bubbles style, where the caps hang off the first/last components.
+			opts.options.section_separators = { left = "", right = "" }
+			opts.options.component_separators = { left = "", right = "" }
 
 			opts.sections.lualine_a = {
-				{ "mode", separator = { left = "" }, right_padding = 2 },
+				{ "mode" },
 			}
 
 			opts.sections.lualine_b = {
@@ -237,7 +236,7 @@ return {
 				{ "progress" },
 			}
 			opts.sections.lualine_z = {
-				{ "location", separator = { right = "" }, left_padding = 2 },
+				{ "location" },
 			}
 
 			opts.sections.lualine_c[4] = {

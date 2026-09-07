@@ -23,14 +23,27 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- Imported names, their { } braces and <Foo.Bar /> components. This is an
--- extmark pass rather than theme highlights: those need to be scoped to import
--- statements specifically, which a colorscheme cannot express. Colours are read
--- from the active theme so there is nothing to keep in sync here.
-local ok, sonokai = pcall(require, "solarized-sonokai.palette")
-if ok then
-	local c = sonokai.palette
-	require("diegomaajer.import-colors").setup(c.jsx_bracket, c.jsx_keyword)
+-- Custom tag/keyword colours live in config/syntax-colors.lua so they survive a
+-- theme swap. Re-applied on ColorScheme because loading a theme clears them.
+local syntax = require("config.syntax-colors")
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("custom_syntax_colors", { clear = true }),
+	callback = function()
+		syntax.apply()
+	end,
+})
+syntax.apply()
+
+-- Imported names, their { } braces, <Foo.Bar /> components and the `default`
+-- keyword. An extmark pass rather than theme highlights: these need scoping to
+-- import/export statements, which a colorscheme cannot express.
+--
+-- Gated on the same switch: these extmarks draw at priority 200, above the
+-- theme's own highlights, so leaving them on would keep overriding
+-- solarized-osaka even with syntax.apply() disabled.
+if syntax.enabled then
+	require("diegomaajer.import-colors").setup(syntax.colors.bracket, syntax.colors.keyword)
 end
 
 -- ── Transparent tab bar ──────────────────────────────────────────────────────
@@ -41,7 +54,8 @@ end
 -- them directly afterwards is what actually sticks.
 local function clear_tabline_bg()
 	for _, g in ipairs({
-		"BufferLineFill",
+		-- NB: BufferLineFill is NOT in this list -- it is assigned term_bg
+		-- below, and clearing it here would overwrite that on every pass.
 		"BufferLineBackground",
 		"BufferLineTab",
 		"BufferLineTabClose",
@@ -66,19 +80,12 @@ local function clear_tabline_bg()
 		})
 	end
 
-	-- Slant separators: fg paints the wedge body, bg the half facing the next
-	-- tab. On a transparent bar both must be NONE *together* -- setting only bg
-	-- leaves fg falling back to black, which shows as a dark triangle between
-	-- tabs. The selected one keeps the amber so the active pill stays solid.
-	-- Slant separators are filled glyphs: fg paints the half facing the tab,
-	-- bg the half facing the bar. Neither half may be NONE -- NONE means
-	-- "inherit", and with a transparent bar it resolves to white, which is the
-	-- pale triangle flanking each tab. Both halves are named explicitly, using
-	-- the terminal's own background (#000000) for the outer half so the wedge
-	-- disappears into the bar and only the slant edge is visible.
-	local term_bg = "#000000"
-	-- fill's fg is used for the bar's own slant edges, so it needs the same
-	-- treatment -- left at NONE it renders the same white wedge.
+	-- Slant separators are filled glyphs: fg paints the half facing the tab, bg
+	-- the half facing the bar. Neither half may be NONE -- NONE means "inherit",
+	-- which on a transparent bar resolves to white and shows as a pale triangle
+	-- flanking each tab. Both halves are named, using the bar colour for the
+	-- outer half so only the slant edge is visible.
+	local term_bg = "#000C11"
 	vim.api.nvim_set_hl(0, "BufferLineFill", { fg = term_bg, bg = term_bg })
 	vim.api.nvim_set_hl(0, "BufferLineSeparator", { fg = term_bg, bg = term_bg })
 	vim.api.nvim_set_hl(0, "BufferLineSeparatorVisible", { fg = term_bg, bg = term_bg })
@@ -100,3 +107,83 @@ vim.api.nvim_create_autocmd("User", {
 		vim.schedule(clear_tabline_bg)
 	end,
 })
+
+-- ── Transparent floats and side panels ───────────────────────────────────────
+-- solarized-osaka's `transparent = true` only clears Normal/NormalNC; every
+-- float, telescope window and neo-tree panel keeps an opaque #001419, which
+-- reads as a solid slab over the terminal (and defeats its blur).
+--
+-- This cannot live in the ColorScheme autocmd alone: telescope and neo-tree are
+-- lazy-loaded and define their own highlight groups *after* ColorScheme has
+-- fired, overwriting anything cleared earlier. So it also runs on FileType and
+-- on lazy.nvim's LazyLoad event.
+local function clear_float_backgrounds()
+	local groups = {
+		-- generic floats / popups
+		"NormalFloat",
+		"FloatBorder",
+		"FloatTitle",
+		"Pmenu",
+		"PmenuSbar",
+		"WinSeparator",
+		"SignColumn",
+		"EndOfBuffer",
+		-- telescope
+		"TelescopeNormal",
+		"TelescopeBorder",
+		"TelescopeTitle",
+		"TelescopePromptNormal",
+		"TelescopePromptBorder",
+		"TelescopePromptTitle",
+		"TelescopeResultsNormal",
+		"TelescopeResultsBorder",
+		"TelescopeResultsTitle",
+		"TelescopePreviewNormal",
+		"TelescopePreviewBorder",
+		"TelescopePreviewTitle",
+		-- neo-tree
+		"NeoTreeNormal",
+		"NeoTreeNormalNC",
+		"NeoTreeFloatNormal",
+		"NeoTreeFloatBorder",
+		"NeoTreeWinSeparator",
+		"NeoTreeEndOfBuffer",
+		"NeoTreeTitleBar",
+		-- which-key, lazy, mason, noice
+		"WhichKeyFloat",
+		"WhichKeyBorder",
+		"LazyNormal",
+		"MasonNormal",
+		"NoicePopup",
+		"NoiceCmdlinePopup",
+	}
+	for _, g in ipairs(groups) do
+		local cur = vim.api.nvim_get_hl(0, { name = g, link = false })
+		vim.api.nvim_set_hl(0, g, {
+			fg = cur.fg,
+			sp = cur.sp,
+			bg = "NONE",
+			bold = cur.bold,
+			italic = cur.italic,
+			underline = cur.underline,
+		})
+	end
+
+end
+
+vim.api.nvim_create_autocmd({ "ColorScheme", "FileType", "BufWinEnter" }, {
+	group = vim.api.nvim_create_augroup("transparent_floats", { clear = true }),
+	callback = function()
+		vim.schedule(clear_float_backgrounds)
+	end,
+})
+
+vim.api.nvim_create_autocmd("User", {
+	pattern = "LazyLoad",
+	group = "transparent_floats",
+	callback = function()
+		vim.schedule(clear_float_backgrounds)
+	end,
+})
+
+clear_float_backgrounds()
