@@ -181,12 +181,6 @@ return {
 			opts.options = opts.options or {}
 			opts.options.theme = "auto"
 			opts.options.globalstatus = true
-			-- Powerline arrows: solid  between sections, thin  between the
-			-- components inside a section. Both are global here -- unlike the
-			-- bubbles style, where the caps hang off the first/last components.
-			opts.options.section_separators = { left = "", right = "" }
-			opts.options.component_separators = { left = "", right = "" }
-
 			opts.sections.lualine_a = {
 				{ "mode" },
 			}
