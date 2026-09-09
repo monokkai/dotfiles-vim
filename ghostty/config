@@ -1,19 +1,32 @@
-background-opacity = 0.9
-background-blur-radius = 35
-background = #000C11
+theme = "Solarized Dark - Vivid"
+# theme = "Solarized Dark - Patched"
+
+
+desktop-notifications = true
+
+background-opacity = 0.85
+background=#000B10
+background-blur-radius = 20
+font-size = 19
 
 font-family = "PlemolJP Console NF"
-command = /opt/homebrew/bin/fish
-shell-integration = fish
-font-size = 21
-
-theme = "Solarized Dark - Patched"
 
 cursor-style = block
 cursor-style-blink = true
+
 
 #keybind = global:cmd+ctrl+shift+j=toggle_visibility
 
 macos-option-as-alt = left
 keybind = alt+left=unbind
 keybind = alt+right=unbind
+
+window-padding-x = 8
+window-padding-y = 8
+
+bell-features = no-system
+
+shell-integration-features = ssh-env,ssh-terminfo
+command = /opt/homebrew/bin/fish
+cursor-style = block
+cursor-style-blink = true
