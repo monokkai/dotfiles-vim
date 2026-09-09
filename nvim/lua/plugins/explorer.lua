@@ -28,6 +28,10 @@ return {
 			view_options = {
 				show_hidden = true,
 			},
+			-- Park the cursor on the filename instead of the leftmost column.
+			-- The default "editable" lets it sit on the icon/permissions columns,
+			-- which makes the block cursor hard to aim at the name you want.
+			constrain_cursor = "name",
 			float = {
 				padding = 8,
 				border = "rounded",
