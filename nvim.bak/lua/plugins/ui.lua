@@ -89,17 +89,24 @@ return {
 				show_close_icon = false,
 			},
 			highlights = {
-				-- A slant glyph is one filled diagonal: fg paints the half facing the
-				-- tab, bg the half facing the bar. Both halves must be named --
-				-- fg = "NONE" inherits base01 and gives a two-tone wedge.
-				-- Bar colour is base03; the selected wedge carries the amber across
-				-- so the pill runs solid into its points.
+				-- A slant glyph is one filled diagonal: fg paints the half facing
+				-- the tab, bg the half facing the bar.
+				--
+				-- An INACTIVE tab needs a real bg for its slant to be visible at
+				-- all: with bg = "NONE" there is no shape to cut, so the padding
+				-- around it renders as a hard-edged black block instead of a
+				-- parallelogram. #0C1A20 is a faint lift off the terminal
+				-- backdrop -- enough to show the triangles, dark enough that the
+				-- amber pill still dominates.
+				--
+				-- fill.fg must stay NONE: it paints the empty strip to the right
+				-- of the last tab, and an opaque value there shows as a slab.
 				fill = { fg = "NONE", bg = "NONE" },
 				separator_selected = { fg = "NONE", bg = "#B8912A" },
-				separator_visible = { fg = "NONE", bg = "NONE" },
-				separator = { fg = "NONE", bg = "NONE" },
-				tab = { fg = "#576D74", bg = "NONE" },
-				background = { fg = "#576D74", bg = "NONE" },
+				separator_visible = { fg = "#0C1A20", bg = "NONE" },
+				separator = { fg = "#0C1A20", bg = "NONE" },
+				tab = { fg = "#8AA0A8", bg = "#0C1A20" },
+				background = { fg = "#8AA0A8", bg = "#0C1A20" },
 				tab_selected = { fg = "#000000", bg = "#B8912A", bold = true },
 				-- the modified dot has its own group; without these it keeps the
 				-- theme bg and shows a teal patch on the amber tab
@@ -109,10 +116,10 @@ return {
 				-- the theme default they render grey on a transparent bg, which
 				-- shows as a grey notch across the amber pill.
 				duplicate_selected = { fg = "#000000", bg = "#B8912A", italic = true },
-				duplicate = { fg = "#576D74", bg = "NONE", italic = true },
-				duplicate_visible = { fg = "#576D74", bg = "NONE", italic = true },
-				modified = { fg = "#576D74", bg = "NONE" },
-				modified_visible = { fg = "#576D74", bg = "NONE" },
+				duplicate = { fg = "#8AA0A8", bg = "#0C1A20", italic = true },
+				duplicate_visible = { fg = "#8AA0A8", bg = "#0C1A20", italic = true },
+				modified = { fg = "#8AA0A8", bg = "#0C1A20" },
+				modified_visible = { fg = "#8AA0A8", bg = "#0C1A20" },
 				buffer_selected = { fg = "#000000", bg = "#B8912A", bold = true },
 				indicator_selected = { fg = "#B8912A", bg = "#B8912A" },
 				warning_selected = { fg = "#000000", bg = "#B8912A" },

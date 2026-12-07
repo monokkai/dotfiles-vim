@@ -1,7 +1,18 @@
+-- Keymaps are automatically loaded on the VeryLazy event
+-- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
+-- Add any additional keymaps here
+vim.api.nvim_set_keymap("i", "jj", "<Esc>", { noremap = false })
+vim.api.nvim_set_keymap("i", "jk", "<Esc>", { noremap = false })
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- My own keybindings, carried over from my previous config.
+-- Everything above this line is omerxx's; everything below is mine.
+-- ─────────────────────────────────────────────────────────────────────────────
+
 local keymap = vim.keymap
 local opts = { noremap = true, silent = true }
 
--- Do things without affecting the registers
+-- Registers: act without clobbering the yank register
 keymap.set("n", "x", '"_x')
 keymap.set("n", "<Leader>p", '"0p')
 keymap.set("n", "<Leader>P", '"0P')
@@ -15,7 +26,7 @@ keymap.set("n", "<Leader>D", '"_D')
 keymap.set("v", "<Leader>d", '"_d')
 keymap.set("v", "<Leader>D", '"_D')
 
--- Increment/decrement
+-- Increment / decrement
 keymap.set("n", "+", "<C-a>")
 keymap.set("n", "-", "<C-x>")
 
@@ -25,9 +36,6 @@ keymap.set("n", "dw", 'vb"_d')
 -- Select all
 keymap.set("n", "<C-a>", "gg<S-v>G")
 
--- Save with root permission (not working for now)
---vim.api.nvim_create_user_command('W', 'w !sudo tee > /dev/null %', {})
-
 -- Disable continuations
 keymap.set("n", "<Leader>o", "o<Esc>^Da", opts)
 keymap.set("n", "<Leader>O", "O<Esc>^Da", opts)
@@ -35,105 +43,101 @@ keymap.set("n", "<Leader>O", "O<Esc>^Da", opts)
 -- Jumplist
 keymap.set("n", "<C-m>", "<C-i>", opts)
 
--- New tab
-keymap.set("n", "te", ":tabedit")
-keymap.set("n", "<tab>", ":tabnext<Return>", opts)
-keymap.set("n", "<s-tab>", ":tabprev<Return>", opts)
--- Split window
+-- Tabs
+keymap.set("n", "te", ":tabedit<CR>")
+keymap.set("n", "<tab>", ":tabnext<CR>", opts)
+keymap.set("n", "<s-tab>", ":tabprev<CR>", opts)
+
+-- Splits
 keymap.set("n", "ss", ":split<Return>", opts)
 keymap.set("n", "sv", ":vsplit<Return>", opts)
--- Move window
+
+-- Move between windows
 keymap.set("n", "sh", "<C-w>h")
 keymap.set("n", "sk", "<C-w>k")
 keymap.set("n", "sj", "<C-w>j")
 keymap.set("n", "sl", "<C-w>l")
 
--- Resize window
+-- Resize windows
 keymap.set("n", "<C-w><left>", "<C-w><")
 keymap.set("n", "<C-w><right>", "<C-w>>")
 keymap.set("n", "<C-w><up>", "<C-w>+")
 keymap.set("n", "<C-w><down>", "<C-w>-")
 
--- Comment line
+-- ─── LSP actions on the ; prefix ─────────────────────────────────────────────
+-- The kind really is "source.addMissingImports.ts" -- vtsls suffixes its source
+-- actions with .ts, so the unsuffixed name matches nothing. Both are listed so
+-- this keeps working if the server is swapped for ts_ls.
+keymap.set("n", ";w", function()
+  vim.lsp.buf.code_action({
+    context = {
+      only = { "source.addMissingImports.ts", "source.addMissingImports" },
+      diagnostics = {},
+    },
+    apply = true,
+  })
+end, { desc = "Add all missing imports" })
+
+keymap.set("n", ";W", vim.lsp.buf.code_action, { desc = "Code Action (quick fix menu)" })
+keymap.set("v", ";W", vim.lsp.buf.code_action, { desc = "Code Action (selection)" })
+keymap.set("n", ";a", vim.lsp.buf.rename, { desc = "Rename symbol" })
+keymap.set("n", ";g", vim.lsp.buf.definition, { desc = "Go to definition" })
+keymap.set("n", ";v", vim.lsp.buf.hover, { desc = "Hover docs" })
+
+-- Comments
 keymap.set("n", ";q", "gcc", { desc = "Comment line", remap = true })
 keymap.set("v", ";q", "gc", { desc = "Comment selection", remap = true })
 
--- ─── LSP actions on the ; prefix ──────────────────────────────────────────────
--- VSCode's Cmd+. is a code action; these put it (and its neighbours) on the home
--- row. ;f ;e ;r ;s ;c ;t ;; are already taken by telescope and ;q by comments,
--- so these use the free keys in the qwerty/asdf zone.
---
---   ;w  add all missing imports -- applies immediately, no menu
---   ;e  code action menu        -- the plain Cmd+. list at the cursor
---   ;a  rename symbol
---   ;g  go to definition
---   ;v  hover docs
---
--- The kind really is "source.addMissingImports.ts" -- vtsls suffixes its source
--- actions with .ts, so asking for the unsuffixed "source.addMissingImports"
--- matches nothing and silently does nothing. Both spellings are listed so this
--- keeps working if the server is swapped for ts_ls.
+-- Telescope pickers (LazyVim ships telescope by default)
+keymap.set("n", ";f", function()
+  require("telescope.builtin").find_files({ no_ignore = false, hidden = true })
+end, { desc = "Find files" })
 
-keymap.set("n", ";w", function()
-	vim.lsp.buf.code_action({
-		context = {
-			only = { "source.addMissingImports.ts", "source.addMissingImports" },
-			diagnostics = {},
-		},
-		apply = true,
-	})
-end, { desc = "Add all missing imports" })
+keymap.set("n", ";r", function()
+  require("telescope.builtin").live_grep({ additional_args = { "--hidden" } })
+end, { desc = "Live grep" })
 
-keymap.set("n", ";W", function()
-	vim.lsp.buf.code_action()
-end, { desc = "Code Action (quick fix menu)" })
+keymap.set("n", ";t", function()
+  require("telescope.builtin").help_tags()
+end, { desc = "Help tags" })
 
-keymap.set("v", ";W", function()
-	vim.lsp.buf.code_action()
-end, { desc = "Code Action (selection)" })
+keymap.set("n", ";;", function()
+  require("telescope.builtin").resume()
+end, { desc = "Resume picker" })
 
-keymap.set("n", ";a", function()
-	vim.lsp.buf.rename()
-end, { desc = "Rename symbol" })
+keymap.set("n", ";e", function()
+  require("telescope.builtin").diagnostics()
+end, { desc = "Diagnostics" })
 
-keymap.set("n", ";g", function()
-	vim.lsp.buf.definition()
-end, { desc = "Go to definition" })
+keymap.set("n", ";s", function()
+  require("telescope.builtin").treesitter()
+end, { desc = "Treesitter symbols" })
 
-keymap.set("n", ";v", function()
-	vim.lsp.buf.hover()
-end, { desc = "Hover docs" })
+keymap.set("n", ";c", function()
+  require("telescope.builtin").lsp_incoming_calls()
+end, { desc = "LSP incoming calls" })
 
--- File explorer (neo-tree)
+keymap.set("n", "\\\\", function()
+  require("telescope.builtin").buffers()
+end, { desc = "List buffers" })
+
+-- Explorer
 keymap.set("n", "<leader>t", function()
-	vim.cmd("Neotree toggle")
-end, { desc = "Toggle File Explorer" })
+  require("neo-tree.command").execute({ toggle = true, position = "left" })
+end, { desc = "Toggle File Explorer (left tree)" })
+
+keymap.set("n", "sf", function()
+  require("oil").open_float(nil, { preview = {} })
+end, { desc = "Toggle file explorer (centered float)" })
 
 -- Lazygit
 keymap.set("n", "lg", function()
-	require("snacks").lazygit({
-		win = {
-			width = 0.9,
-			height = 0.9,
-			border = "rounded",
-			wo = { winblend = 0 },
-		},
-	})
+  require("snacks").lazygit({
+    win = { width = 0.9, height = 0.9, border = "rounded", wo = { winblend = 0 } },
+  })
 end, { desc = "Open Lazygit" })
 
 -- Diagnostics
 keymap.set("n", "<C-j>", function()
-	vim.diagnostic.goto_next()
+  vim.diagnostic.goto_next()
 end, opts)
-
-keymap.set("n", "<leader>r", function()
-	require("diegomaajer.hsl").replaceHexWithHSL()
-end)
-
-keymap.set("n", "<leader>i", function()
-	require("diegomaajer.lsp").toggleInlayHints()
-end)
-
-vim.api.nvim_create_user_command("ToggleAutoformat", function()
-	require("diegomaajer.lsp").toggleAutoformat()
-end, {})

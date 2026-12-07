@@ -1,30 +1,17 @@
-theme = "Solarized Dark - Vivid"
-# theme = "Solarized Dark - Patched"
-
-
-desktop-notifications = true
-
-background-opacity = 0.85
-background=#000B10
-background-blur-radius = 20
-font-size = 19
-
+font-size = 17
+command = /bin/zsh -l
+background-opacity = 0.9
 font-family = "PlemolJP Console NF"
-
-cursor-style = block
-cursor-style-blink = true
-
-
-#keybind = global:cmd+ctrl+shift+j=toggle_visibility
-
-macos-option-as-alt = left
-keybind = alt+left=unbind
-keybind = alt+right=unbind
-
-window-padding-x = 8
-window-padding-y = 8
-
-bell-features = no-system
+background-blur-radius = 17
+font-size = 19
+mouse-hide-while-typing = true
+window-decoration = auto
+macos-option-as-alt = true
+theme = Catppuccin Mocha
+background = 11111b   # match nvim's darkened catppuccin base
+macos-titlebar-style = hidden
+window-padding-x = 10
+window-padding-y = 10
 
 shell-integration-features = ssh-env,ssh-terminfo
 command = /opt/homebrew/bin/fish

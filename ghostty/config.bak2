@@ -1,0 +1,18 @@
+font-size = 17
+command = /bin/zsh -l
+background-opacity = 0.9
+font-family = "PlemolJP Console NF"
+background-blur-radius = 17
+font-size = 19
+mouse-hide-while-typing = true
+window-decoration = auto
+macos-option-as-alt = true
+theme = Catppuccin Mocha
+macos-titlebar-style = hidden
+window-padding-x = 10
+window-padding-y = 10
+
+shell-integration-features = ssh-env,ssh-terminfo
+command = /opt/homebrew/bin/fish
+cursor-style = block
+cursor-style-blink = true

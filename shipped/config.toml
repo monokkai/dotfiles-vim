@@ -1,0 +1,3 @@
+roots = ["/Users/mayeregor/Desktop/developement"]
+emails = ["egormayer08@mail.ru"]
+agents = ["claude-code"]
