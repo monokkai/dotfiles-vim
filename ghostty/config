@@ -1,14 +1,12 @@
-font-size = 17
 command = /bin/zsh -l
 background-opacity = 0.9
 font-family = "PlemolJP Console NF"
 background-blur-radius = 17
-font-size = 19
+font-size = 20
 mouse-hide-while-typing = true
 window-decoration = auto
 macos-option-as-alt = true
-theme = Catppuccin Mocha
-background = 11111b   # match nvim's darkened catppuccin base
+background = "#000000"
 macos-titlebar-style = hidden
 window-padding-x = 10
 window-padding-y = 10

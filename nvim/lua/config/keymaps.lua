@@ -141,3 +141,13 @@ end, { desc = "Open Lazygit" })
 keymap.set("n", "<C-j>", function()
   vim.diagnostic.goto_next()
 end, opts)
+
+-- Close the current buffer and drop it from the bufferline, keeping the
+-- window layout intact. Plain :bd leaves an empty [No Name] behind.
+keymap.set("n", "<leader>bd", function()
+  require("snacks").bufdelete()
+end, { desc = "Delete buffer" })
+
+keymap.set("n", "<leader>bo", function()
+  require("snacks").bufdelete.other()
+end, { desc = "Delete other buffers" })

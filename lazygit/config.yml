@@ -6,4 +6,19 @@ customCommands:
     loadingText: "opening commitizen commit tool"
     output: terminal
 gui:
+  # solarized-osaka palette; transparent bg so Ghostty's blur shows through
+  theme:
+    activeBorderColor: ['#dba500', bold]
+    inactiveBorderColor: ['#063540']
+    searchingActiveBorderColor: ['#dba500', bold]
+    optionsTextColor: ['#5aaefa']
+    selectedLineBgColor: ['#002c38']
+    inactiveViewSelectedLineBgColor: ['#002c38']
+    cherryPickedCommitFgColor: ['#5aaefa']
+    cherryPickedCommitBgColor: ['#fe67a8']
+    markedBaseCommitFgColor: ['#5aaefa']
+    markedBaseCommitBgColor: ['#dba500']
+    unstagedChangesColor: ['#ff6c6a']
+    defaultFgColor: ['#b6c5c6']
+  nerdFontsVersion: "3"
   mouseEvents: false
